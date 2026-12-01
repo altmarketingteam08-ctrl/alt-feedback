@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Оцінка роботи маркетингу</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* ===== Фірмові кольори АЛТ ===== */
+  :root {
+    --red: #E00034;
+    --grey: #9A9B9C;
+    --dark: #1D1F2A;
+    --bg: #F4F4F5;
+    --card: #FFFFFF;
+    --line: #E2E2E4;
+    --soft: #6B6C72;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0 0 40px;
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 14px; line-height: 1.45;
+    color: var(--dark); background: var(--bg);
+  }
+  header {
+    background: var(--dark); color: #fff;
+    padding: 18px 16px 16px; border-bottom: 3px solid var(--red);
+  }
+  header h1 { margin: 0 0 6px; font-size: 17px; }
+  header p { margin: 0; font-size: 12.5px; color: #C9CAD0; }
+  .wrap { padding: 12px; max-width: 640px; margin: 0 auto; }
+
+  .switch {
+    display: flex; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 3px; margin-bottom: 12px;
+  }
+  .switch button {
+    flex: 1; border: 0; background: transparent; padding: 9px 6px;
+    font: inherit; font-size: 12.5px; color: var(--soft); border-radius: 8px; cursor: pointer;
+  }
+  .switch button.on { background: var(--dark); color: #fff; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 14.5px; padding-left: 9px;
+    border-left: 3px solid var(--red);
+  }
+  label.f { display: block; font-size: 12.5px; color: var(--soft); margin: 10px 0 5px; }
+  label.f:first-of-type { margin-top: 0; }
+  select, input[type=text], textarea {
+    width: 100%; font: inherit; color: var(--dark);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: #fff; appearance: none; -webkit-appearance: none;
+  }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--grey) 50%), linear-gradient(135deg, var(--grey) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--dark); }
+
+  .legend {
+    font-size: 11.5px; color: var(--soft); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+  }
+  .legend b { color: var(--dark); }
+
+  .q { padding: 12px 0; border-top: 1px solid var(--line); }
+  .q:first-of-type { border-top: 0; padding-top: 0; }
+  .q .t { margin-bottom: 9px; }
+  .scale { display: flex; gap: 6px; }
+  .scale button {
+    flex: 1; min-width: 0; height: 40px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; font: inherit; font-size: 15px; color: var(--dark); cursor: pointer;
+  }
+  .scale button.na { flex: 1.9; font-size: 11px; color: var(--soft); line-height: 1.15; }
+  .scale button.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+  .scale.nps { flex-wrap: wrap; }
+  .scale.nps button { flex: 0 0 calc(20% - 5px); }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--grey); margin-top: 5px; }
+
+  .err { box-shadow: 0 0 0 2px var(--red); border-radius: 8px; }
+  .q.err { box-shadow: none; }
+  .q.err .t { color: var(--red); }
+  .hint { font-size: 11.5px; color: var(--soft); margin-top: 4px; }
+  .req { color: var(--red); }
+  .hidden { display: none !important; }
+
+  #submit {
+    width: 100%; height: 50px; border: 0; border-radius: 10px;
+    background: var(--red); color: #fff; font: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  #submit:disabled { opacity: .55; }
+  #msg { text-align: center; font-size: 12.5px; color: var(--red); margin-top: 10px; min-height: 18px; }
+
+  .done { text-align: center; padding: 60px 24px; }
+  .done .mark {
+    width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--red);
+    margin: 0 auto 18px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; color: var(--red);
+  }
+  .done h2 { margin: 0 0 8px; font-size: 18px; }
+  .done p { color: var(--soft); margin: 0; }
+  .who { font-size: 11.5px; color: var(--grey); text-align: center; margin: 4px 0 12px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <h1>Оцінка взаємодії з маркетингом</h1>
+    <p>Дякуємо, що знайшли хвилину. Ваші відповіді допомагають нам працювати краще.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="switch" id="versionSwitch">
+      <button data-v="full">Повна версія · 3 хв</button>
+      <button data-v="short">Коротка · 1 хв</button>
+    </div>
+    <div class="who" id="who"></div>
+
+    <!-- Блок 0 -->
+    <div class="card">
+      <h2>Про задачу</h2>
+      <label class="f" for="department">Ваш департамент <span class="req">*</span></label>
+      <select id="department"><option value="">Оберіть…</option></select>
+      <label class="f" for="task">Назва або короткий опис задачі <span class="req">*</span></label>
+      <input type="text" id="task" maxlength="300" placeholder="Наприклад: банер для виставки">
+      <label class="f" for="marketer">Маркетолог, з яким ви працювали <span class="req">*</span></label>
+      <select id="marketer"><option value="">Оберіть…</option></select>
+    </div>
+
+    <div class="legend">
+      Оцініть, наскільки ви погоджуєтеся з кожним твердженням:<br>
+      <b>1</b> - зовсім не погоджуюся · <b>2</b> - скоріше ні · <b>3</b> - частково ·
+      <b>4</b> - скоріше так · <b>5</b> - повністю погоджуюся
+    </div>
+
+    <div id="blocks"></div>
+
+    <!-- Блок 5 -->
+    <div class="card">
+      <h2>Загальна оцінка</h2>
+      <div id="finalStatement"></div>
+      <div class="q" id="npsWrap">
+        <div class="t">Наскільки ви загалом задоволені співпрацею? <span class="req">*</span></div>
+        <div class="scale nps" id="nps"></div>
+        <div class="ends"><span>1 - зовсім ні</span><span>10 - повністю</span></div>
+      </div>
+      <div id="wrongWrap" class="hidden">
+        <label class="f" for="wrong">Що саме пішло не так? <span class="req">*</span></label>
+        <textarea id="wrong" placeholder="Опишіть, будь ласка, що вплинуло на оцінку"></textarea>
+      </div>
+      <label class="f">Що варто покращити?</label>
+      <textarea id="now" placeholder="Як зараз…"></textarea>
+      <div style="height:8px"></div>
+      <textarea id="propose" placeholder="Я пропоную…"></textarea>
+      <div id="likedWrap">
+        <label class="f" for="liked">Що вам особливо сподобалося у цій співпраці?</label>
+        <textarea id="liked" placeholder="Необов'язково"></textarea>
+      </div>
+    </div>
+
+    <button id="submit">Надіслати оцінку</button>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<div id="doneScreen" class="done hidden">
+  <div class="mark">✓</div>
+  <h2>Дякуємо!</h2>
+  <p>Вашу оцінку збережено. Вікно можна закрити.</p>
+</div>
+
+<script>
+/* =====================================================================
+   НАЛАШТУВАННЯ
+   Вставте сюди адресу веб-застосунку Apps Script (закінчується на /exec)
+   ===================================================================== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz0nsnyZ69ImUluK3eqfUXr1yX6HLjFIKcaJbZVEOWZyGur1DYvhdDR9ecTM207tEAW/exec';
+
+/* Запасні списки - використовуються, лише якщо не вдалося завантажити
+   їх з аркуша «Довідники» у Google Таблиці */
+const FALLBACK = {
+  departments: ['Продажі', 'Сервіс', 'Продуктовий відділ', 'Фінанси', 'HR', 'Інше'],
+  marketers: [
+    'Алєся Максімова - Head of Content',
+    'Олександр Олійник - Content Manager',
+    'Юлія Овчаренко - Event Manager',
+    'Богдан Сякін - Head of Design',
+    'Ілона Шульга - Web/AI Designer',
+    'Сергій Цигікало - Digital Marketer',
+    'Юлія Хорошун - CMO'
+  ]
+};
+
+/* ===== Твердження. id = колонка в таблиці, short = текст у короткій версії ===== */
+const BLOCKS = [
+  { title: 'Бриф і постановка задачі', items: [
+    { id: 'b1', text: 'Маркетолог уточнив мету задачі та очікуваний результат', short: true },
+    { id: 'b2', text: 'Маркетолог зібрав усю необхідну інформацію до початку роботи' },
+    { id: 'b3', text: 'Мені не довелося повторно пояснювати або доповнювати вимоги', short: true },
+    { id: 'b4', text: 'Ми чітко домовилися про терміни та формат результату' },
+    { id: 'b5', text: 'Під час брифу маркетолог запропонував корисні ідеї або уточнення, які покращили задачу' }
+  ]},
+  { title: 'Терміни виконання', items: [
+    { id: 't1', text: 'Задачу виконано в погоджений термін', short: true },
+    { id: 't2', text: 'Якщо терміни змінювалися, мене попередили заздалегідь і пояснили причину',
+      short: 'Якщо терміни змінювалися, мене попередили заздалегідь' },
+    { id: 't3', text: 'Швидкість виконання відповідає складності задачі' }
+  ]},
+  { title: 'Якість результату', items: [
+    { id: 'q1', text: 'Результат відповідає завданню, яке я ставив(-ла)', short: true },
+    { id: 'q2', text: 'Результат не потребував суттєвих доопрацювань', short: true },
+    { id: 'q3', text: 'Правки, які я надав(-ла), було враховано повністю і з першого разу' },
+    { id: 'q4', text: 'Результатом можна користуватися без додаткових зусиль з мого боку' },
+    { id: 'q5', text: 'Я задоволений(-а) якістю виконаної роботи' }
+  ]},
+  { title: 'Комунікація', items: [
+    { id: 'c1', text: 'Маркетолог відповідав на мої запитання оперативно', short: true },
+    { id: 'c2', text: 'Комунікація була зрозумілою: я знав(-ла), на якому етапі задача' },
+    { id: 'c3', text: 'Спілкування було коректним і доброзичливим', short: true },
+    { id: 'c4', text: 'Мені було комфортно висловлювати зауваження та правки' }
+  ]}
+];
+const FINAL = { id: 'g1', text: 'Я звернуся до департаменту маркетингу з наступною задачею з упевненістю в результаті' };
+
+/* ===================================================================== */
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+const state = { version: 'full', answers: {}, nps: null };
+const $ = id => document.getElementById(id);
+
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#1D1F2A'); } catch (e) {} }
+
+// Версія з посилання: t.me/<бот>/<app>?startapp=short
+const startParam = tg && tg.initDataUnsafe ? (tg.initDataUnsafe.start_param || '') : '';
+if (/short/i.test(startParam)) state.version = 'short';
+
+// Хто заповнює (для інформації користувачу)
+const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+if (u) $('who').textContent = 'Ви заповнюєте як: ' + [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ' (@' + u.username + ')' : '');
+
+function scaleRow(qid) {
+  const row = document.createElement('div');
+  row.className = 'scale';
+  [1, 2, 3, 4, 5, 'na'].forEach(v => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.v = v;
+    if (v === 'na') { b.className = 'na'; b.innerHTML = 'Не можу<br>оцінити'; }
+    else b.textContent = v;
+    if (String(state.answers[qid]) === String(v)) b.classList.add('on');
+    b.onclick = () => {
+      state.answers[qid] = v;
+      row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      row.parentElement.classList.remove('err');
+      haptic();
+    };
+    row.appendChild(b);
+  });
+  return row;
+}
+
+function qNode(item) {
+  const d = document.createElement('div');
+  d.className = 'q';
+  d.dataset.qid = item.id;
+  const t = document.createElement('div');
+  t.className = 't';
+  t.textContent = (state.version === 'short' && typeof item.short === 'string') ? item.short : item.text;
+  d.appendChild(t);
+  d.appendChild(scaleRow(item.id));
+  return d;
+}
+
+function render() {
+  const short = state.version === 'short';
+  document.querySelectorAll('#versionSwitch button').forEach(b => b.classList.toggle('on', b.dataset.v === state.version));
+  const host = $('blocks');
+  host.innerHTML = '';
+  BLOCKS.forEach(bl => {
+    const items = bl.items.filter(i => !short || i.short);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<h2></h2>';
+    card.querySelector('h2').textContent = bl.title;
+    items.forEach(i => card.appendChild(qNode(i)));
+    host.appendChild(card);
+  });
+  const fin = $('finalStatement');
+  fin.innerHTML = '';
+  if (!short) fin.appendChild(qNode(FINAL));
+  $('likedWrap').classList.toggle('hidden', short);
+}
+
+function activeIds() {
+  const short = state.version === 'short';
+  const ids = [];
+  BLOCKS.forEach(bl => bl.items.forEach(i => { if (!short || i.short) ids.push(i.id); }));
+  if (!short) ids.push(FINAL.id);
+  return ids;
+}
+
+// Шкала 1-10
+(function buildNps() {
+  const row = $('nps');
+  for (let v = 1; v <= 10; v++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = v;
+    b.onclick = () => {
+      state.nps = v;
+      row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      $('npsWrap').classList.remove('err');
+      $('wrongWrap').classList.toggle('hidden', v > 6);
+      haptic();
+    };
+    row.appendChild(b);
+  }
+})();
+
+document.querySelectorAll('#versionSwitch button').forEach(b => {
+  b.onclick = () => { state.version = b.dataset.v; render(); };
+});
+
+function haptic() { try { tg && tg.HapticFeedback.selectionChanged(); } catch (e) {} }
+
+function fillSelect(sel, list) {
+  list.forEach(name => {
+    const o = document.createElement('option');
+    o.value = o.textContent = name;
+    sel.appendChild(o);
+  });
+}
+
+async function loadLists() {
+  let data = FALLBACK;
+  if (SCRIPT_URL.indexOf('http') === 0) {
+    try {
+      const r = await fetch(SCRIPT_URL + '?action=config');
+      const j = await r.json();
+      if (j && j.marketers && j.marketers.length) data = j;
+    } catch (e) { /* лишаємо запасні списки */ }
+  }
+  fillSelect($('department'), data.departments || FALLBACK.departments);
+  fillSelect($('marketer'), data.marketers || FALLBACK.marketers);
+}
+
+function validate() {
+  let firstBad = null;
+  const mark = (el, bad) => { el.classList.toggle('err', bad); if (bad && !firstBad) firstBad = el; };
+  mark($('department'), !$('department').value);
+  mark($('task'), !$('task').value.trim());
+  mark($('marketer'), !$('marketer').value);
+  activeIds().forEach(id => {
+    const node = document.querySelector('.q[data-qid="' + id + '"]');
+    if (node) mark(node, state.answers[id] === undefined);
+  });
+  mark($('npsWrap'), state.nps === null);
+  if (state.nps !== null && state.nps <= 6) mark($('wrong'), !$('wrong').value.trim());
+  else $('wrong').classList.remove('err');
+  if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return !firstBad;
+}
+
+['department', 'task', 'marketer', 'wrong'].forEach(id => {
+  $(id).addEventListener('input', () => $(id).classList.remove('err'));
+  $(id).addEventListener('change', () => $(id).classList.remove('err'));
+});
+
+$('submit').onclick = async () => {
+  $('msg').textContent = '';
+  if (!validate()) { $('msg').textContent = 'Будь ласка, заповніть позначені поля'; return; }
+  if (!tg || !tg.initData) { $('msg').textContent = 'Відкрийте форму через бота в Telegram'; return; }
+  if (SCRIPT_URL.indexOf('http') !== 0) { $('msg').textContent = 'Форму ще не підключено до таблиці'; return; }
+
+  const answers = {};
+  activeIds().forEach(id => { answers[id] = state.answers[id]; });
+
+  const payload = {
+    initData: tg.initData,
+    version: state.version,
+    department: $('department').value,
+    task: $('task').value.trim(),
+    marketer: $('marketer').value,
+    answers: answers,
+    nps: state.nps,
+    wrong: state.nps <= 6 ? $('wrong').value.trim() : '',
+    now: $('now').value.trim(),
+    propose: $('propose').value.trim(),
+    liked: state.version === 'full' ? $('liked').value.trim() : ''
+  };
+
+  $('submit').disabled = true;
+  $('submit').textContent = 'Надсилаємо…';
+  try {
+    // text/plain - щоб Apps Script прийняв запит без CORS-перевірки
+    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'error');
+    $('app').classList.add('hidden');
+    $('doneScreen').classList.remove('hidden');
+    try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+    setTimeout(() => { try { tg.close(); } catch (e) {} }, 2500);
+  } catch (e) {
+    $('submit').disabled = false;
+    $('submit').textContent = 'Надіслати оцінку';
+    $('msg').textContent = 'Не вдалося надіслати. Перевірте з\'єднання і спробуйте ще раз.';
+  }
+};
+
+render();
+loadLists();
+</script>
+</body>
+</html>
